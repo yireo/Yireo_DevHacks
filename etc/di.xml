@@ -8,5 +8,15 @@
         </arguments>
     </type>
 
+    <type name="Yireo\DevHacks\Console\Command\CopyHacks">
+        <arguments>
+            <argument name="copies" xsi:type="array">
+                <item name="PathValidator.php" xsi:type="string">Magento\Framework\Filesystem\Directory\PathValidator</item>
+                <item name="TemplateFileValidator.php" xsi:type="string">Magento\Framework\View\Element\Template\File\Validator</item>
+                <item name="File.php" xsi:type="string">Magento\Framework\Filesystem\Driver\File</item>
+            </argument>
+        </arguments>
+    </type>
+
     <preference for="Magento\Deploy\Service\MinifyTemplates" type="Yireo\DevHacks\Service\MinifyTemplates"/>
 </config>

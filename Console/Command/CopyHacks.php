@@ -2,9 +2,6 @@
 
 namespace Yireo\DevHacks\Console\Command;
 
-use Magento\Framework\Filesystem\Directory\PathValidator;
-use Magento\Framework\Filesystem\Driver\File;
-use Magento\Framework\View\Element\Template\File\Validator as TemplateFileValidator;
 use ReflectionClass;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -12,6 +9,17 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class CopyHacks extends Command
 {
+    /**
+     * @param array<string, string> $copies Hack file in Copy/ => original class name or original file path
+     * @param string|null $name
+     */
+    public function __construct(
+        private readonly array $copies = [],
+        ?string $name = null
+    ) {
+        parent::__construct($name);
+    }
+
     protected function configure()
     {
         $this->setName('yireo_devhacks:copy_hacks')
@@ -20,29 +28,39 @@ class CopyHacks extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $copyDir = dirname(__DIR__) . '/../Copy';
-        $copies = [
-            PathValidator::class => 'PathValidator.php',
-            TemplateFileValidator::class => 'TemplateFileValidator.php',
-            File::class => 'File.php',
-        ];
+        $copyDir = dirname(__DIR__, 2) . '/Copy';
+        $result = Command::SUCCESS;
 
-        foreach ($copies as $className => $copyFile) {
-            $originalFile = (new ReflectionClass($className))->getFileName();
-            if (!file_exists($originalFile)) {
+        foreach ($this->copies as $copyFile => $original) {
+            $originalFile = $this->getOriginalFile($original);
+            if (!is_file($originalFile)) {
                 $output->writeln('<error>Original file does not exist: ' . $originalFile . '</error>');
+                $result = Command::FAILURE;
                 continue;
             }
 
             $copyFile = $copyDir . '/' . $copyFile;
-            if (!file_exists($copyFile)) {
+            if (!is_file($copyFile)) {
                 $output->writeln('<error>Hack file does not exist: ' . $copyFile . '</error>');
+                $result = Command::FAILURE;
                 continue;
             }
 
-            copy($copyFile, $originalFile);
+            if (!copy($copyFile, $originalFile)) {
+                $output->writeln('<error>Failed to copy ' . $copyFile . ' to ' . $originalFile . '</error>');
+                $result = Command::FAILURE;
+            }
         }
 
-        return 0;
+        return $result;
+    }
+
+    private function getOriginalFile(string $original): string
+    {
+        if (class_exists($original)) {
+            return (string)(new ReflectionClass($original))->getFileName();
+        }
+
+        return $original;
     }
 }
