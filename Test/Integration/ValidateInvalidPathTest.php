@@ -18,7 +18,7 @@ class ValidateInvalidPathTest extends TestCase
         }
 
         $pathValidator = Bootstrap::getObjectManager()->get(PathValidator::class);
-        $pathValidator->validate(BP . '/var', '../../../../etc/passwd');
+        $pathValidator->validate(sys_get_temp_dir(), '../../../../etc/passwd');
         $this->addToAssertionCount(1);
     }
 }
