@@ -10,9 +10,9 @@
     "components": [],
     "config": [],
     "tests": {
-        "unit": 27,
+        "unit": 23,
         "integration": 14,
-        "functional": 6
+        "functional": 0
     },
     "module_name": "Yireo_DevHacks",
     "composer_name": "yireo/magento2-devhacks",
