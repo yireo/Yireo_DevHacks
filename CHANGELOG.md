@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 10 December 2026
+### Changed
+- The list of core files overwritten by the `copy_hacks` command is now configurable via a di.xml argument
+
+### Fixed
+- The `copy_hacks` console command now exits with a failure code when an original or hack file is missing or cannot be copied, instead of always reporting success
+
 ## [0.2.0] - 25 November 2026
 ### Added
 - Skip HTML minification of PHTML templates during static content deployment (only in developer mode)
